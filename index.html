@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRAG.AI — Esport Match Predictor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <div class="glow-orb"></div>
+  <div class="glow-orb2"></div>
+
+  <div class="container">
+
+    <header>
+      <div class="logo">FRAG.AI</div>
+      <div class="tagline">ML-Powered Esport Match Predictor — Trained Logistic Regression Model</div>
+      <div class="model-badge" id="model-badge">⚡ Model: Logistic Regression | Trained on 300 matches | Accuracy: 95%</div>
+    </header>
+
+    <!-- Input Form -->
+    <div id="form-section">
+      <div class="card">
+        <div class="section-title">Enter Team Stats</div>
+        <div class="match-grid">
+
+          <!-- Team A -->
+          <div class="team-panel">
+            <div>
+              <div class="team-label">Team A</div>
+              <input class="team-name-input" id="teamA" type="text" value="NAVI" placeholder="Team Name" />
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Win Rate (0–100%)</span>
+              <input class="stat-input" id="a_wr" type="number" min="0" max="100" placeholder="e.g. 65" />
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Avg Kill / Death Ratio</span>
+              <input class="stat-input" id="a_kd" type="number" step="0.01" min="0" placeholder="e.g. 1.15" />
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Recent Form (Wins last 5)</span>
+              <input class="stat-input" id="a_form" type="number" min="0" max="5" placeholder="0–5" />
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Tournament Rank (lower = better)</span>
+              <input class="stat-input" id="a_rank" type="number" min="1" placeholder="e.g. 3" />
+            </div>
+          </div>
+
+          <div class="vs-badge"><span>VS</span></div>
+
+          <!-- Team B -->
+          <div class="team-panel">
+            <div>
+              <div class="team-label">Team B</div>
+              <input class="team-name-input" id="teamB" type="text" value="FaZe" placeholder="Team Name" />
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Win Rate (0–100%)</span>
+              <input class="stat-input" id="b_wr" type="number" min="0" max="100" placeholder="e.g. 58" />
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Avg Kill / Death Ratio</span>
+              <input class="stat-input" id="b_kd" type="number" step="0.01" min="0" placeholder="e.g. 1.08" />
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Recent Form (Wins last 5)</span>
+              <input class="stat-input" id="b_form" type="number" min="0" max="5" placeholder="0–5" />
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Tournament Rank (lower = better)</span>
+              <input class="stat-input" id="b_rank" type="number" min="1" placeholder="e.g. 7" />
+            </div>
+          </div>
+
+        </div>
+
+        <div class="error-msg" id="error"></div>
+        <button class="predict-btn" id="predict-btn" onclick="predict()">PREDICT MATCH</button>
+      </div>
+
+      <div class="footnote">
+        Predictions powered by a Logistic Regression model trained on 300 historical esport matches using Python &amp; Scikit-learn
+      </div>
+    </div>
+
+    <!-- Result Section -->
+    <div id="result">
+      <div class="card">
+        <div class="result-header">
+          <div class="winner-text">Predicted Winner</div>
+          <div class="winner-name" id="winner-name">—</div>
+        </div>
+
+        <div class="prob-bars">
+          <div class="prob-card" id="card-a">
+            <div class="prob-team" id="res-nameA">NAVI</div>
+            <div class="prob-value" id="res-probA">—</div>
+            <div class="prob-label">WIN PROBABILITY</div>
+          </div>
+          <div class="prob-card" id="card-b">
+            <div class="prob-team" id="res-nameB">FaZe</div>
+            <div class="prob-value" id="res-probB">—</div>
+            <div class="prob-label">WIN PROBABILITY</div>
+          </div>
+        </div>
+
+        <div class="split-bar-wrap">
+          <div class="split-bar-labels">
+            <span id="bar-labelA">NAVI</span>
+            <span id="bar-labelB">FaZe</span>
+          </div>
+          <div class="split-bar">
+            <div class="split-bar-fill" id="split-fill"></div>
+          </div>
+        </div>
+
+        <div class="confidence-row">
+          <span class="conf-label">CONFIDENCE</span>
+          <div class="conf-dots" id="conf-dots">
+            <div class="conf-dot"></div>
+            <div class="conf-dot"></div>
+            <div class="conf-dot"></div>
+            <div class="conf-dot"></div>
+            <div class="conf-dot"></div>
+          </div>
+          <span class="conf-text" id="conf-text">—</span>
+        </div>
+
+        <!-- ML Info box -->
+        <div class="ml-info-box">
+          <div class="ml-info-title">🤖 ML Model Info</div>
+          <div class="ml-info-row"><span>Algorithm</span><span>Logistic Regression (Scikit-learn)</span></div>
+          <div class="ml-info-row"><span>Training Data</span><span>300 historical esport matches</span></div>
+          <div class="ml-info-row"><span>Model Accuracy</span><span>95%</span></div>
+          <div class="ml-info-row"><span>Features Used</span><span>Win Rate, KD Ratio, Form, Rank</span></div>
+        </div>
+
+        <button class="reset-btn" onclick="reset()">← New Prediction</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
